@@ -215,7 +215,7 @@ git push
 
 The `.gitignore` keeps dependencies, build output, local environment files, and machine-specific tooling out of Git. Never commit passwords, tokens, or `.env` files.
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` builds and publishes the app to GitHub Pages whenever a commit is pushed to `main`. Enable it once in the repository under **Settings → Pages → Build and deployment → Source → GitHub Actions**. Watch the **Actions** tab for the deployment to finish; the live app link then appears in **Settings → Pages**.
+The `render.yaml` file configures a free Render Static Site. After the first push, create it once from the Render dashboard; Render then rebuilds and publishes the app automatically whenever a commit is pushed to `main`.
 
 ## Installing on your phone
 
@@ -223,12 +223,12 @@ An APK file only works on Android. iPhone has no equivalent file that can be dow
 
 ### Option A (recommended): installable web app (PWA)
 
-Works on Android and iPhone from the same code, with no App Store, Play Store, developer account, or Mac. The GitHub Pages workflow above publishes the app over HTTPS.
+Works on Android and iPhone from the same code, with no App Store, Play Store, developer account, or Mac. Render publishes the app over HTTPS.
 
-1. Push a commit to `main` and wait for the **Deploy Daylight to GitHub Pages** workflow to succeed.
-2. Copy the live URL from the repository's **Settings → Pages**.
+1. In Render, choose **New → Blueprint**, connect `IshaK-24/Productivity-Tracker`, and apply the `render.yaml` configuration. Confirm the service is a **Static Site** on the free plan.
+2. Wait for the first deployment to finish, then copy the `onrender.com` URL from the Render dashboard.
 3. **iPhone:** open that URL in Safari, tap **Share**, scroll down and tap **Add to Home Screen**, then tap **Add**.
-4. Open Daylight from its new home-screen icon. Future pushes update the hosted app; they do not sync task data between devices.
+4. Open Daylight from its new home-screen icon. Future pushes to `main` update the hosted app; they do not sync task data between devices.
 5. **Android:** open the URL in Chrome, tap the menu, then **Install app** (or **Add to Home screen**).
 
 The app gets its own icon, opens full screen, and works offline after its first load. Task data stays on the device where it was entered; it is not uploaded to GitHub or shared between your phone and computer.
