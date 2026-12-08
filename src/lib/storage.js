@@ -2,6 +2,7 @@
 import { toDateKey } from "./dates";
 
 const STORAGE_KEY = "daylight-productivity-data";
+const THEME_STORAGE_KEY = "daylight-theme";
 
 /**
  * @typedef {object} Task
@@ -165,6 +166,27 @@ export function saveData(data) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     throw new Error("Your changes could not be saved. Export a backup or free up browser storage.");
+  }
+}
+
+export function loadTheme() {
+  let theme;
+  try {
+    theme = window.localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    throw new Error("Your appearance preference could not be read from browser storage.");
+  }
+  if (theme === null) return "light";
+  if (theme === "light" || theme === "dark") return theme;
+  throw new Error("Your saved appearance preference is invalid. Choose a theme again in Settings.");
+}
+
+/** @param {"light" | "dark"} theme */
+export function saveTheme(theme) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    throw new Error("Your appearance preference could not be saved in browser storage.");
   }
 }
 

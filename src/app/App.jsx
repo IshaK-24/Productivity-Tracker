@@ -22,9 +22,11 @@ import {
   Lightbulb,
   ListTodo,
   MoreHorizontal,
+  Moon,
   Plus,
   Settings,
   Sparkles,
+  Sun,
   Target,
   Trash2,
   TrendingUp,
@@ -42,7 +44,7 @@ import {
   pendingTasksForPreviousWeek,
   processCarryOver,
 } from "../lib/productivity";
-import { createEmptyData, downloadBackup, loadData, parseBackup, saveData } from "../lib/storage";
+import { createEmptyData, downloadBackup, loadData, loadTheme, parseBackup, saveData, saveTheme } from "../lib/storage";
 
 const CATEGORY_OPTIONS = ["Personal", "Work", "Study", "Health", "Home"];
 const DAY_LETTERS = ["M", "T", "W", "T", "F", "S"];
@@ -54,6 +56,17 @@ function getInitialState() {
     return {
       data: createEmptyData(),
       error: error instanceof Error ? error.message : "Saved data could not be opened.",
+    };
+  }
+}
+
+function getInitialTheme() {
+  try {
+    return { theme: loadTheme(), error: "" };
+  } catch (error) {
+    return {
+      theme: "light",
+      error: error instanceof Error ? error.message : "The appearance preference could not be loaded.",
     };
   }
 }
@@ -71,9 +84,11 @@ function initialsForCategory(category) {
 
 export default function App() {
   const [initial] = useState(getInitialState);
+  const [initialTheme] = useState(getInitialTheme);
   const [data, setData] = useState(initial.data);
+  const [theme, setTheme] = useState(initialTheme.theme);
   const [storageBlocked, setStorageBlocked] = useState(Boolean(initial.error));
-  const [notice, setNotice] = useState(initial.error);
+  const [notice, setNotice] = useState(initial.error || initialTheme.error);
   const [todayKey, setTodayKey] = useState(() => toDateKey(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => toDateKey(new Date()));
   const [screen, setScreen] = useState(() => (isSunday(toDateKey(new Date())) ? "report" : "today"));
@@ -318,11 +333,21 @@ export default function App() {
     }
   }
 
+  function changeTheme(nextTheme) {
+    try {
+      saveTheme(nextTheme);
+      setTheme(nextTheme);
+      setNotice("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "The appearance preference could not be saved.");
+    }
+  }
+
   const snapshot = data.snapshots.find((item) => item.weekStart === currentReportStart);
   const report = isSunday(todayKey) && snapshot ? snapshot : currentReport;
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <header className="topbar">
         <button className="brand-lockup" onClick={() => setScreen("today")} aria-label="Daylight home">
           <span className="brand-mark"><CheckCheck size={19} strokeWidth={2.5} /></span>
@@ -425,6 +450,8 @@ export default function App() {
               backupBusy={backupBusy}
               resetAllData={resetAllData}
               storageBlocked={storageBlocked}
+              theme={theme}
+              changeTheme={changeTheme}
             />
           )}
           {screen === "plan" && (
@@ -749,7 +776,7 @@ function HistoryScreen({ snapshots, tasks }) {
   );
 }
 
-function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy, resetAllData, storageBlocked }) {
+function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy, resetAllData, storageBlocked, theme, changeTheme }) {
   const taskCount = data.tasks.length;
   const snapshotCount = data.snapshots.length;
   const storageSize = new Blob([JSON.stringify(data)]).size;
@@ -762,6 +789,17 @@ function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy
       <section className="surface-card storage-card">
         <div className="storage-card-head"><div className="storage-icon"><CloudDownload size={21} /></div><div><p className="eyebrow">YOUR DEVICE STORAGE</p><h3>Your data stays with you.</h3><p>Daylight saves everything privately in this browser. Nothing is sent to a server.</p></div><span className="local-badge"><span /> On this device</span></div>
         <div className="storage-stats"><div><strong>{taskCount}</strong><span>tasks saved</span></div><i /><div><strong>{snapshotCount}</strong><span>weekly snapshots</span></div><i /><div><strong>{formattedSize}</strong><span>space used</span></div></div>
+      </section>
+
+      <section className="surface-card appearance-section">
+        <div className="settings-section-head">
+          <div className="settings-section-icon lavender">{theme === "dark" ? <Moon size={18} /> : <Sun size={18} />}</div>
+          <div><h3>Appearance</h3><p>Choose the look that feels right for you.</p></div>
+        </div>
+        <div className="theme-options" role="group" aria-label="Color theme">
+          <button className={`theme-option ${theme === "light" ? "selected" : ""}`} onClick={() => changeTheme("light")} aria-pressed={theme === "light"}><Sun size={16} /> Light</button>
+          <button className={`theme-option ${theme === "dark" ? "selected" : ""}`} onClick={() => changeTheme("dark")} aria-pressed={theme === "dark"}><Moon size={16} /> Dark</button>
+        </div>
       </section>
 
       <section className="surface-card backup-section"><div className="settings-section-head"><div className="settings-section-icon lavender"><CloudDownload size={18} /></div><div><h3>Backup & restore</h3><p>Keep a copy safe, or bring your data to another browser.</p></div></div>      <div className="backup-actions"><button className="backup-action" onClick={exportFile} disabled={storageBlocked}><span className="backup-action-icon export"><CloudDownload size={19} /></span><span><strong>Export a backup</strong><small>Download your tasks as a JSON file</small></span><ArrowRight size={17} /></button><button className="backup-action" onClick={() => fileInputRef.current?.click()} disabled={backupBusy}><span className="backup-action-icon import"><FileUp size={19} /></span><span><strong>{backupBusy ? "Restoring backup…" : "Import a backup"}</strong><small>Restore a previously saved JSON file</small></span><ArrowRight size={17} /></button><input ref={fileInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importFile} aria-hidden="true" tabIndex={-1} /></div><p className="backup-tip"><Lightbulb size={14} /> Your backup includes task history and your four latest report snapshots.</p></section>

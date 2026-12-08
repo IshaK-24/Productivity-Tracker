@@ -18,6 +18,7 @@ The app supports a Monday–Saturday planning week:
 - On Monday, choose which pending tasks from the previous week to bring into the new week.
 - Keep the last four weekly reports in a "Previous reports" screen so weeks can be compared.
 - Review past days.
+- Switch between light and dark appearance; the preference is saved on this device.
 - Generate constructive weekly feedback using local, rule-based logic.
 - Install on Android and iPhone without the App Store or Play Store (see [Installing on your phone](#installing-on-your-phone)).
 
