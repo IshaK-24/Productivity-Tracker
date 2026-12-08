@@ -355,6 +355,18 @@ export default function App() {
         </button>
         <div className="topbar-right">
           <span className="privacy-chip"><span className="privacy-dot" /> Private on this device</span>
+          <button
+            className="theme-switch"
+            type="button"
+            role="switch"
+            aria-checked={theme === "dark"}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
+          >
+            <Sun size={14} aria-hidden="true" />
+            <span className="theme-switch-track"><span className="theme-switch-thumb" /></span>
+            <Moon size={14} aria-hidden="true" />
+          </button>
           <button className="icon-button settings-shortcut" onClick={() => setScreen("settings")} aria-label="Open settings">
             <Settings size={19} />
           </button>
@@ -450,8 +462,6 @@ export default function App() {
               backupBusy={backupBusy}
               resetAllData={resetAllData}
               storageBlocked={storageBlocked}
-              theme={theme}
-              changeTheme={changeTheme}
             />
           )}
           {screen === "plan" && (
@@ -776,7 +786,7 @@ function HistoryScreen({ snapshots, tasks }) {
   );
 }
 
-function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy, resetAllData, storageBlocked, theme, changeTheme }) {
+function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy, resetAllData, storageBlocked }) {
   const taskCount = data.tasks.length;
   const snapshotCount = data.snapshots.length;
   const storageSize = new Blob([JSON.stringify(data)]).size;
@@ -789,17 +799,6 @@ function SettingsScreen({ data, importFile, exportFile, fileInputRef, backupBusy
       <section className="surface-card storage-card">
         <div className="storage-card-head"><div className="storage-icon"><CloudDownload size={21} /></div><div><p className="eyebrow">YOUR DEVICE STORAGE</p><h3>Your data stays with you.</h3><p>Daylight saves everything privately in this browser. Nothing is sent to a server.</p></div><span className="local-badge"><span /> On this device</span></div>
         <div className="storage-stats"><div><strong>{taskCount}</strong><span>tasks saved</span></div><i /><div><strong>{snapshotCount}</strong><span>weekly snapshots</span></div><i /><div><strong>{formattedSize}</strong><span>space used</span></div></div>
-      </section>
-
-      <section className="surface-card appearance-section">
-        <div className="settings-section-head">
-          <div className="settings-section-icon lavender">{theme === "dark" ? <Moon size={18} /> : <Sun size={18} />}</div>
-          <div><h3>Appearance</h3><p>Choose the look that feels right for you.</p></div>
-        </div>
-        <div className="theme-options" role="group" aria-label="Color theme">
-          <button className={`theme-option ${theme === "light" ? "selected" : ""}`} onClick={() => changeTheme("light")} aria-pressed={theme === "light"}><Sun size={16} /> Light</button>
-          <button className={`theme-option ${theme === "dark" ? "selected" : ""}`} onClick={() => changeTheme("dark")} aria-pressed={theme === "dark"}><Moon size={16} /> Dark</button>
-        </div>
       </section>
 
       <section className="surface-card backup-section"><div className="settings-section-head"><div className="settings-section-icon lavender"><CloudDownload size={18} /></div><div><h3>Backup & restore</h3><p>Keep a copy safe, or bring your data to another browser.</p></div></div>      <div className="backup-actions"><button className="backup-action" onClick={exportFile} disabled={storageBlocked}><span className="backup-action-icon export"><CloudDownload size={19} /></span><span><strong>Export a backup</strong><small>Download your tasks as a JSON file</small></span><ArrowRight size={17} /></button><button className="backup-action" onClick={() => fileInputRef.current?.click()} disabled={backupBusy}><span className="backup-action-icon import"><FileUp size={19} /></span><span><strong>{backupBusy ? "Restoring backup…" : "Import a backup"}</strong><small>Restore a previously saved JSON file</small></span><ArrowRight size={17} /></button><input ref={fileInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={importFile} aria-hidden="true" tabIndex={-1} /></div><p className="backup-tip"><Lightbulb size={14} /> Your backup includes task history and your four latest report snapshots.</p></section>

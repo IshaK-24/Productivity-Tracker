@@ -56,8 +56,7 @@ describe("daily task flow", () => {
 
   it("switches themes and restores the selected theme after reload", () => {
     const firstRender = render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dark" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Switch to dark mode" }));
 
     expect(document.querySelector(".app-shell")).toHaveAttribute("data-theme", "dark");
     expect(window.localStorage.getItem("daylight-theme")).toBe("dark");
@@ -66,8 +65,7 @@ describe("daily task flow", () => {
     render(<App />);
     expect(document.querySelector(".app-shell")).toHaveAttribute("data-theme", "dark");
 
-    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Light" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Switch to light mode" }));
     expect(document.querySelector(".app-shell")).toHaveAttribute("data-theme", "light");
   });
 });
