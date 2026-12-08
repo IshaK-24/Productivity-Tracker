@@ -517,8 +517,11 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .hero-copy { max-width: 190px; }
   .hero-art { opacity: .59; width: 45%; }
   .week-day { flex-basis: 39px; }
-  .quick-add input { font-size: 9px; }
   .quick-add select { max-width: 72px; }
+}
+
+@media (pointer: coarse) {
+  .quick-add input, .text-input { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
